@@ -254,6 +254,18 @@ use `pt_mock_experiment_run` for strategy preview.
 - The authoritative source is the MCP capabilities payload. At session start, call `pt_mcp_capabilities_get` and inspect `caller.tier`, `caller.scopes`, and each tool's `requiredTier`/`requiredScope` before planning actions.
 - For Streamable HTTP bursts, also inspect `transport_rate_limits.streamable_http`: keep per-key concurrency at 1, space sequential starts by at least 250ms, and honor `Retry-After` / `retry_after_seconds`. If an edge/platform path returns a raw non-JSON 429 (`Too many requests`) before the MCP app code runs, treat it as `RATE_LIMITED` and apply the documented backoff.
 
+## Anomaly alert preferences
+
+Read your settings with `pt_alerts_preferences_get` (`signals:read`, any tier). Check the returned tier capabilities before editing. `pt_alerts_preferences_update` and `pt_alerts_preferences_clear` require Pro or Elite plus `agent:full`, normally issued on Elite. For REST, use a user session or user JWT with `GET`, `PUT`, or `DELETE /api/alerts/preferences`.
+
+| Update field           | Values and behavior                                                                                                                                                                                                                                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `enabled`, `frequency` | Alerts start disabled. Frequency defaults to `realtime` and also accepts `digest_hourly`. Free REST writes keep delivery disabled.                                                                                                                                                                                                                                    |
+| `channels`             | Telegram, Discord and email each have an `enabled` boolean (default false). Set the destination with `telegram.chatId` (up to 256 characters), `discord.webhookUrl` (full HTTPS discord.com webhook with ID and token), or `email.email`. Destinations default to null. Send null to clear one. MCP redacts the Discord token on readback. Omit the URL to retain it. |
+| `thresholds`           | `minScore` is 0–100 (default 25). `minCashValue` is a nonnegative trade size in USD (default 10,000, effective maximum 10 million). `severities` accepts `HIGH` and `MEDIUM`; the default and an empty list both select both. `predictiveSignals` and `stealthExitAlerts` are booleans that default to false and require Elite to enable.                             |
+
+Send only the fields you want to change. For example, `{"enabled":false}` disables delivery while preserving destinations. Check the returned preferences or read them again. If the current settings cannot be loaded, retry the read before editing. Use clear only for a requested full reset. It removes the caller’s stored preferences, including destinations, and returns defaults and tier capabilities.
+
 ## Mock wallet tiers
 
 Wallet caps and initial virtual balances come from the same tier rules used by
