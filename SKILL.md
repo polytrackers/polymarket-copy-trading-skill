@@ -641,6 +641,11 @@ Each group reports count, summed `whale_amount_usdc`, missing-notional count
 and distinct condition count; top conditions report count, known notional and
 missing-notional count. Null reasons/sides remain null; do not infer BUY from
 skip reason or confuse whale notional with the follower's copy stake.
+On `whale-bet-below-floor` rows, `whale_amount_usdc` is the 15-minute running
+total for the whale on that market side. Adding successive totals can count
+the same fills twice. Full and compact rows expose `whale_fill_aggregation`:
+`fill_usd` is this fill's contribution, `fill_count` counts fills in the
+window, and `window_ends_at` gives its end. Missing evidence is null.
 Repeated skips for one wallet, whale and fill key count once using the newest skip.
 A recorded copy takes precedence. Keyless decisions count separately.
 This is one aggregate over retained stored decisions, excluding duplicate-signal
