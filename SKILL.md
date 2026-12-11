@@ -114,9 +114,14 @@ How to call us, in order of preference:
    index of both lanes is `/.well-known/api-catalog` (RFC 9727).
 3. Either lane needs an Agent API Key (`Authorization: Bearer ptk_…`). A Free
    key holds `signals:read`, plus `mock:trade` and `trade:execute` when its
-   owner chose them, and is capped at 10 requests/min per tool plus
-   200 requests/day across all tools — enough to evaluate us and paper trade,
-   not enough to run a production loop.
+   owner chose them. On the MCP lane it reaches the Free-tier tools and is
+   capped at 10 requests/min per tool plus 200 requests/day across all tools —
+   enough to evaluate us and paper trade, not enough to run a production loop.
+   On the REST lane a Free key works on two route families only:
+   `POST /api/backtest` (fixed demo configuration) and the sportsbook-gap
+   scanner under `/api/sports/gaps`. Every other REST endpoint that takes an
+   Agent API Key needs current Pro or Elite access and answers a Free key
+   with `401`.
 
 No key yet? The **documentation MCP server** at
 `https://polytrackers.com/api/mcp/docs` needs none: three read-only tools
