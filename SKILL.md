@@ -636,7 +636,9 @@ The existing `excludeShortHorizonMarkets` and `excludeSameDaySports` switches
 enable the respective BUY filters. Use `dry_run` to preview, then read back
 the saved config. Real updates retain `confirm_real_money:true`. SELLs remain
 unaffected; unknown-timing short-window identities and sports stay excluded
-when their corresponding switch is enabled.
+when their corresponding switch is enabled. When the short-horizon filter uses a
+listed market end that has passed and the market is still open, the BUY skips
+with `MIRROR_SKIPPED_HORIZON_STALE_END_DATE`.
 
 Wallet decision summaries: call `pt_whale_activity_get` with `summary:true`,
 `walletId`, and inclusive `since`/`until` bounds spanning at most 31 days.
