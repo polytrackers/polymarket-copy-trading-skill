@@ -13,7 +13,7 @@ compatible_agents:
   - openclaw
 title: PolyTrackers Agent Skill
 stable_url: https://polytrackers.com/skill.md
-catalog_fingerprint: sha256-6b1e6e5dc2e8d27e2673f48392bd95d6837f2f636ae1b003c5ae3bd367cfbc0d
+catalog_fingerprint: sha256-23c94ee91838003bde6f3bcac34bed55d85407390fb78d3b4935d4707966c5a1
 ---
 
 # PolyTrackers Agent Skill
@@ -22,7 +22,7 @@ Use this skill when an agent needs market intelligence, anomaly context, copy-tr
 
 Stable URL: `https://polytrackers.com/skill.md`
 
-MCP catalog fingerprint: sha256-6b1e6e5dc2e8d27e2673f48392bd95d6837f2f636ae1b003c5ae3bd367cfbc0d
+MCP catalog fingerprint: sha256-23c94ee91838003bde6f3bcac34bed55d85407390fb78d3b4935d4707966c5a1
 
 ## When to use PolyTrackers
 
@@ -649,6 +649,8 @@ Each group reports count, summed `whale_amount_usdc`, missing-notional count
 and distinct condition count; top conditions report count, known notional and
 missing-notional count. Null reasons/sides remain null; do not infer BUY from
 skip reason or confuse whale notional with the follower's copy stake.
+For a transfer-only BUY, an enabled maxSlippage compares (ask − bid) / ask with the wallet cap. A wide or incomplete book skips the copy with leader-price-unknown. Wallet activity exposes `whale_amount_usdc_source` when available. `live_ask_estimate` values the shares at the ask. A `rolling_15m_live_ask_estimate` includes estimated fills.
+
 On `whale-bet-below-floor` rows, `whale_amount_usdc` is the 15-minute running
 total for the whale on that market side. Adding successive totals can count
 the same fills twice. Full and compact rows expose `whale_fill_aggregation`:
