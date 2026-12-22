@@ -13,7 +13,7 @@ compatible_agents:
   - openclaw
 title: PolyTrackers Agent Skill
 stable_url: https://polytrackers.com/skill.md
-catalog_fingerprint: sha256-178ddad021b8128744a4f1821344fa57319c2faf4af97f97a0c4f571f62551ac
+catalog_fingerprint: sha256-53c1eef10bb24b80577f58750a88135099afcb32aa6f1ec7a91ccc2ce5a9fd89
 ---
 
 # PolyTrackers Agent Skill
@@ -22,7 +22,7 @@ Use this skill when an agent needs market intelligence, anomaly context, copy-tr
 
 Stable URL: `https://polytrackers.com/skill.md`
 
-MCP catalog fingerprint: sha256-178ddad021b8128744a4f1821344fa57319c2faf4af97f97a0c4f571f62551ac
+MCP catalog fingerprint: sha256-53c1eef10bb24b80577f58750a88135099afcb32aa6f1ec7a91ccc2ce5a9fd89
 
 ## When to use PolyTrackers
 
@@ -680,10 +680,18 @@ The Free feed's five-whale scope and 24-hour decision delay apply.
 
 The report models one BUY held to resolution per condition in each group,
 using the earliest retained decision (ties use the activity ID). It cannot
-replay fills. Entry uses the receipt's verified whale price, the stored copy
-stake or current wallet fixed stake, and the backtest copy model's entry
-slippage and fee. The report reads the last saved calibration and shows its
-timestamp and effective rates. Missing calibration uses the backtest defaults.
+replay fills. Each group’s `entry_price_sources` counts distinct conditions
+with a usable entry, even if the stake or exit is missing. For `goldsky_block`,
+the model adds calibrated slippage to the trader’s fill. If that fill is
+unavailable, `decision_ask` uses the same receipt’s ask for the copy at
+decision time, with no added slippage. Both use the stored copy stake or
+current wallet fixed stake and include the entry fee. The report shows the
+last saved calibration and uses backtest defaults when it is missing.
+
+`oldest_retained_skipped_buy_at` gives the earliest stored skipped BUY in
+the wallet’s visible whale and tier scope, independent of the requested
+window. A null timestamp means no history boundary is available. The time
+does not guarantee uninterrupted coverage.
 
 `summary.by_reason` gives skipped decisions, distinct conditions, resolved
 share (0–1), open and unknown counts, and missing entry prices, exit prices
