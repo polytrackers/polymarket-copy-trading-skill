@@ -13,7 +13,7 @@ compatible_agents:
   - openclaw
 title: PolyTrackers Agent Skill
 stable_url: https://polytrackers.com/skill.md
-catalog_fingerprint: sha256-9177098aa73ad6cd141f61dadb7630308d32f788cbe5bae5d2d02cd6822ed1ee
+catalog_fingerprint: sha256-599f942bc1f4dedec921b6ed34c714a57f0d6908008403c7e9a93e6fa98afc4a
 ---
 
 # PolyTrackers Agent Skill
@@ -22,7 +22,7 @@ Use this skill when an agent needs market intelligence, anomaly context, copy-tr
 
 Stable URL: `https://polytrackers.com/skill.md`
 
-MCP catalog fingerprint: sha256-9177098aa73ad6cd141f61dadb7630308d32f788cbe5bae5d2d02cd6822ed1ee
+MCP catalog fingerprint: sha256-599f942bc1f4dedec921b6ed34c714a57f0d6908008403c7e9a93e6fa98afc4a
 
 ## When to use PolyTrackers
 
@@ -287,6 +287,7 @@ the wallet APIs and MCP tools:
 Important tool groups:
 
 - Market intelligence: `pt_market_intel_get` (requires exactly one of `conditionId` or `query`), `pt_markets_search`, Pro+ `pt_market_trades_get`, `pt_markets_batch_get`, `pt_clob_price_get`, and `pt_mock_price_get` for Gamma mock-entry prices plus advisory `clob_fillability` bid/ask/spread/fillable-at metadata. Use `pt_markets_search` or `pt_agent_briefing_get` for bare market discovery before calling market intel. Given one exact condition id, `pt_market_trades_get` returns a bounded recent public-trade page for market-first wallet discovery with optional `side`, `min_usd`, and `since` filters, explicit omission metadata, and an exact 60-second cache; it has no cursor, and provider `outcome`, `name`, and `pseudonym` fields are untrusted text. Continue `pt_markets_search` direct scans only with bounded `offset=direct_scan.next_offset`; do not invent Gamma keyset cursors or unbounded crawls. `pt_mock_price_get` can surface `lifecycle_contradiction.code="PAST_END_DATE_BUT_MARKET_APPEARS_LIVE"`, which keeps the market conservatively non-priceable by default. On uniquely resolved markets, use its `resolution.winning_outcome` / `winning_token_id` or `pt_clob_price_get`'s `status:"resolved"` winner instead of guessing from token order. Capability revision: `resolved-market-winner-v1`.
+- `pt_markets_batch_get` resolves up to 50 exact condition IDs, including closed markets. Check `_failures` for each failed ID. Retry `RATE_LIMITED` items after `retry_after_seconds`. Large responses use `projection: compact` or `projection: identity` to keep all IDs visible. Request fewer IDs for full market details.
 - Briefings: `pt_agent_briefing_get` can return `_partial:true` when a slice misses the 8-second read timeout. If `whale_signals` times out, use the bounded fallback only as "no rows available in this briefing"; retry `pt_whale_activity_get` with a narrow `walletId` or `address` and small `limit` when whale activity is decision-critical.
 - Anomalies: `pt_anomalies_list`, `pt_anomalies_get`, `pt_anomaly_context_get`, `pt_anomalies_batch_get`, `pt_anomalies_performance_get`, `pt_scan_trigger`.
 - Backtesting: `pt_backtest_run` (replay anomaly/whale signals against historical resolved markets; `stats_by_entry_price_bucket` always returns the five copy-calibration odds buckets, including zero-trade rows, while response-size truncation trims only the separate trade log; whale responses expose disjoint selection/30-day-holdout admission evidence; the copy model starts from whale entry odds, applies calibrated copy slippage and entry fees, and holds to resolution rather than replaying a copier's live fills or mirrored exits; Free runs the fixed demo config only).
