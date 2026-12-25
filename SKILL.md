@@ -13,7 +13,7 @@ compatible_agents:
   - openclaw
 title: PolyTrackers Agent Skill
 stable_url: https://polytrackers.com/skill.md
-catalog_fingerprint: sha256-53c1eef10bb24b80577f58750a88135099afcb32aa6f1ec7a91ccc2ce5a9fd89
+catalog_fingerprint: sha256-2d8bdb2a322cfbc73a2ed7cedfbfd687488747afa397fb21bc4291fbce7b0761
 ---
 
 # PolyTrackers Agent Skill
@@ -22,7 +22,7 @@ Use this skill when an agent needs market intelligence, anomaly context, copy-tr
 
 Stable URL: `https://polytrackers.com/skill.md`
 
-MCP catalog fingerprint: sha256-53c1eef10bb24b80577f58750a88135099afcb32aa6f1ec7a91ccc2ce5a9fd89
+MCP catalog fingerprint: sha256-2d8bdb2a322cfbc73a2ed7cedfbfd687488747afa397fb21bc4291fbce7b0761
 
 ## When to use PolyTrackers
 
@@ -299,6 +299,38 @@ Important tool groups:
 - Account/API: `pt_account_get`, `pt_account_stats_get`, `pt_account_risk_profile_get`, `pt_api_keys_list`, `pt_api_key_revoke`, `pt_mcp_capabilities_get`.
 - Sportsbook gap scanner: `pt_sports_gaps_list`, `pt_sports_gap_paper_trade`, `pt_sports_gap_monitors_list`, Pro+ `pt_sports_gap_monitor_create`, `pt_sports_gap_monitor_update` and `pt_sports_gap_monitor_delete` (`monitors:write`), and Pro+ `pt_sports_gap_rule_test`. See the "Sportsbook gap scan" workflow below.
 - Real trading: `pt_trades_list` accepts `status:"executed"`; pair it with `type:"real"` to receive the full-ledger `realWalletStats` aggregate. Real rows expose `fillAmount`, `requestedShares`, and derived `isDustFill`; dust remains real P&L but is excluded from win-rate and parity grading. On byte-truncated pages, advance `offset` by the returned `pagination.limit`; the tool has no cursor and reports `depthLimited:true` instead of claiming more rows are reachable when a page reaches the 1000-row boundary. If wallet-scope integrity enforcement drops a foreign raw row, the verified trades still return with `pagination.degraded:true`, reason `wallet_scope_invariant_violated`, and `degradedFields:["total","hasMore"]`; do not treat those count fields as authoritative for that incident response. `pt_trade_history_get` is read-only and available to every tier with `signals:read`. For execution, call `pt_trade_preflight` first, then `pt_trade_execute` with `trade:execute` or `agent:full` only after explicit user approval. AI-agent one-off real trades and real copy-trading use separate max-per-trade / daily-limit controls. `pt_trade_preflight` and `pt_trade_execute` both evaluate the AI-agent one-off controls for direct agent trades; `AUTOMATION_AMOUNT_LIMIT_EXCEEDED` includes the attempted amount and configured `max_per_trade` in `details`. `pt_trade_order_cancel` remains Elite-only.
+
+### Read real-trade receipts
+
+Use `pt_trade_history_get` with `signals:read` on any plan. It reads only your
+own receipts, newest first by `created_at` then descending `id`. Omit `status`
+for all attempts or choose `pending`, `pending_reconciliation`, `filled`,
+`partial`, `cancelled` or `failed`. Start with `offset:0` and `limit:20` (the
+defaults). Use integers, offset ≥ 0 and limit 1–100. Omit unused options
+instead of sending null. The SDK can reject unknown or invalid options
+before the tool returns a structured error.
+
+Keep the same status and advance offset by `trades.length`. When the response
+cap trims a page, the returned `limit` shrinks too. For example, if you ask
+for 20 at offset 40 and receive 10 with `limit:10`, continue at 50. Stop when
+the count is below the returned limit. On `PARTIAL_RESULT`, retry once at
+the same offset with `limit:1` if the previous limit was larger. If one
+receipt still cannot fit, report the gap and keep the offset. Retry transient
+read failures on the same page. History,
+`pt_trades_list` and both order reads bypass the MCP response cache. New
+receipts and status changes can shift pages. Recheck recent rows and
+deduplicate by ID.
+
+With existing REST access, `GET /api/trade/history` reads the same receipts.
+Check the echoed status because REST ignores unknown values. For ledger
+entries use `GET /api/trade/ledger` with optional `event_type` (`deposit`,
+`withdrawal`, `trade_buy`, `trade_sell`, `winnings`, `fee` or `adjustment`).
+Check `eventType` (null means all). Start at offset 0 and use limit 1–100
+(default 25, zero only probes availability). Advance by `events.length`
+while `hasMore` is true. A missing or null `related_fee_usd` means unknown.
+Both REST routes accept a session or user JWT. Agent keys need `agent:full`
+and current Pro or Elite access (new full keys require Elite). Keep read-only
+keys on MCP.
 
 ## Optional SSE notifications
 
