@@ -13,7 +13,7 @@ compatible_agents:
   - openclaw
 title: PolyTrackers Agent Skill
 stable_url: https://polytrackers.com/skill.md
-catalog_fingerprint: sha256-599f942bc1f4dedec921b6ed34c714a57f0d6908008403c7e9a93e6fa98afc4a
+catalog_fingerprint: sha256-5e254a80bdff7e66062990e9feb41fa19517fb3cd3585abb66f595a7acfd4a19
 ---
 
 # PolyTrackers Agent Skill
@@ -22,7 +22,7 @@ Use this skill when an agent needs market intelligence, anomaly context, copy-tr
 
 Stable URL: `https://polytrackers.com/skill.md`
 
-MCP catalog fingerprint: sha256-599f942bc1f4dedec921b6ed34c714a57f0d6908008403c7e9a93e6fa98afc4a
+MCP catalog fingerprint: sha256-5e254a80bdff7e66062990e9feb41fa19517fb3cd3585abb66f595a7acfd4a19
 
 ## When to use PolyTrackers
 
@@ -404,8 +404,9 @@ The same reads return `copy_backtest` beside the grade for a published trader: t
 
 1. Prefer `pt_mock_experiment_run` for composed simulation. To commit, the key needs `mock:trade`; a dry run needs only `signals:read`. Call `pt_mock_wallets_list` first and pass `wallet_id`: without it the tool creates a new mock wallet, and that fails with `TIER_UPGRADE_REQUIRED` when the plan's wallet limit is reached (a Free account has one mock wallet, and it already exists).
 2. For manual flows, create/list a mock wallet, refresh `pt_mock_price_get` when price confidence is stale or missing, then place a mock trade with dry-run first. `pt_mock_trade_place` sizes by notional `cost` in USD/USDC; `amount` is accepted as an alias for `cost`, `price_per_share` is accepted as an alias for `pricePerShare`, `size` and `shares` are not accepted sizing fields, and mock shares are derived as `cost / pricePerShare`. Inspect `warnings`, `price_normalization`, and `exposure_summary`, then resolve/reconcile as requested.
-3. Use `summary_only`, `limit`, `recent_trades`, or export `limit` on mock analytics when only aggregate or recent state is needed. Summary and compact analytics bound `mark_to_market` diagnostic samples and report exact omission counts; mock-copy recent rows and compact positions retain a bounded `entry_fill` block after verbose `signal_data` is removed. Request `projection:"detail"` only when every diagnostic id/basket is required. Treat `wallet.unrealized_pnl` from wallet list/get or analytics as a persisted snapshot: inspect `unrealized_pnl_marked_at`, and use `wallet_mark_to_market.preferred_unrealized_pnl` as the current-equity authority. Complete analytics pricing refreshes the snapshot after returning. A nonzero partial pass may initialize an unmarked wallet or replace a snapshot with strictly lower known coverage; unknown-quality and complete snapshots remain protected. Inspect `wallet_mark_to_market.coverage_ratio`, `persisted_coverage_ratio`, and `price_lookup_deferred_conditions`. A partial pass covering at least 90% of open positions or improving known stored coverage prefers the computed live value (`live_mark_to_market`), with unpriced legs held at cost basis. Other reads fall back to the timestamped snapshot. Large books retry shared-budget deferrals briefly; persistent pressure stays explicit. Capability revision: `mock-analytics-coverage-v4`.
-4. Label results as simulation only; do not imply live execution.
+3. Use `summary_only`, `limit`, `recent_trades`, or export `limit` on mock analytics when only aggregate or recent state is needed. Summary and compact analytics bound `mark_to_market` diagnostic samples and report exact omission counts; mock-copy recent rows and compact positions retain a bounded `entry_fill` block after verbose `signal_data` is removed. Request `projection:"detail"` only when every diagnostic id/basket is required. Treat `wallet.unrealized_pnl` from wallet list/get or analytics as a persisted snapshot: inspect `unrealized_pnl_marked_at`, and use `wallet_mark_to_market.preferred_unrealized_pnl` as the current-equity authority. Complete analytics pricing refreshes the snapshot after returning. A nonzero partial pass may initialize an unmarked wallet or replace a snapshot with strictly lower known coverage; unknown-quality and complete snapshots remain protected. Inspect `wallet_mark_to_market.coverage_ratio`, `persisted_coverage_ratio`, and `price_lookup_deferred_conditions`. A partial pass covering at least 90% of open positions or improving known stored coverage prefers the computed live value (`live_mark_to_market`), with unpriced legs held at cost basis. Other reads fall back to the timestamped snapshot. Large books retry shared-budget deferrals briefly; persistent pressure stays explicit. Capability revision: `mock-analytics-open-events-v5`.
+4. To see where paper bets cluster, call `pt_mock_analytics_get` with `summary_only:true`. In every projection, `top_open_events` ranks up to 10 groups by `open_cost_usd` across all open BUYs, even with a trade `limit`. Each `event_slug` combines copies and manual bets across outcomes. `market_count` counts distinct conditions and `bet_count` counts open lots. A missing slug gives a separate group per `condition_id`. `wallet_share_pct` divides group cost by cash plus all open positions at cost (null for a missing or nonpositive denominator). This measures committed capital. The possible loss can be smaller. Compare the list length with `open_event_count` to spot groups omitted by the row or byte limit.
+5. Label results as simulation only; do not imply live execution.
 
 ### Sportsbook gap scan
 
